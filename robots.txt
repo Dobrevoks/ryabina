@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+User-agent: Yandex
+Allow: /
+
+Sitemap: https://jzhu37759-star.github.io/stomatologiya-ryabina/sitemap.xml
