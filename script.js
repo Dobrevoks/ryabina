@@ -72,11 +72,27 @@
     keepFocusVisible(updateBottomUi());
   }
 
+  /* Кнопка первого экрана, ушедшая под закреплённую шапку, уже не видна:
+     верх области наблюдения сдвигаем на высоту шапки, иначе панель не появится (замечание с телефона 06.12.2026) */
   if (heroCta && 'IntersectionObserver' in window) {
     setBottomUi(false);
-    new IntersectionObserver(function (entries) {
-      setBottomUi(!entries[0].isIntersecting);
-    }).observe(heroCta);
+    var header = document.querySelector('.site-header');
+    var ctaObserver = null;
+    var observedTop = -1;
+    var watchHeroCta = function () {
+      var top = header ? Math.round(header.getBoundingClientRect().height) : 0;
+      if (top === observedTop) return;
+      observedTop = top;
+      if (ctaObserver) ctaObserver.disconnect();
+      ctaObserver = new IntersectionObserver(function (entries) {
+        setBottomUi(!entries[0].isIntersecting);
+      }, { rootMargin: '-' + top + 'px 0px 0px 0px' });
+      ctaObserver.observe(heroCta);
+    };
+    watchHeroCta();
+    if (header && 'ResizeObserver' in window) {
+      new ResizeObserver(watchHeroCta).observe(header);
+    }
   } else {
     setBottomUi(true);
   }
